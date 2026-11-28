@@ -16,3 +16,19 @@ async function showSite() {
 }
 
 showSite();
+
+// The name Chrome looks up to find the bridge program (see host/install-linux.sh)
+const HOST = "com.vault.host";
+
+const pingButton = document.getElementById("ping");
+const status = document.getElementById("status");
+
+pingButton.addEventListener("click", async () => {
+  status.textContent = "Connecting…";
+  try {
+    const reply = await chrome.runtime.sendNativeMessage(HOST, { type: "ping" });
+    status.textContent = reply.type === "pong" ? "Connected: the bridge answered." : `Unexpected reply: ${reply.type}`;
+  } catch (err) {
+    status.textContent = `Can't reach the bridge: ${err.message}`;
+  }
+});
