@@ -5,6 +5,7 @@
 const { app, BrowserWindow, ipcMain, nativeTheme, screen, shell } = require("electron");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const bridge = require("./bridge.cjs");
 
 const VAULT_FILE = () => path.join(app.getPath("userData"), "vault.pwvault");
 
@@ -70,7 +71,13 @@ ipcMain.handle("vault:save", async (_event, file) => {
   await fs.rename(temp, target);
 });
 
+// ---- Chrome extension ----
+
+// The page tells us when it locks or unlocks, so the extension can ask
+ipcMain.on("vault:status", (_event, status) => bridge.setStatus(status));
+
 app.whenReady().then(() => {
+  bridge.start(app.getPath("userData"));
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

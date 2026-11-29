@@ -20,15 +20,23 @@ showSite();
 // The name Chrome looks up to find the bridge program (see host/install-linux.sh)
 const HOST = "com.vault.host";
 
-const pingButton = document.getElementById("ping");
+const STATUS_TEXT = {
+  unlocked: "Vault is unlocked.",
+  locked: "Vault is locked. Unlock it in the app.",
+  setup: "Create your vault in the app first.",
+  closed: "Vault isn't open. Open the app to use it here.",
+};
+
 const status = document.getElementById("status");
 
-pingButton.addEventListener("click", async () => {
-  status.textContent = "Connecting…";
+/** Asks the Vault app (through the bridge) whether it is locked. */
+async function showStatus() {
   try {
-    const reply = await chrome.runtime.sendNativeMessage(HOST, { type: "ping" });
-    status.textContent = reply.type === "pong" ? "Connected: the bridge answered." : `Unexpected reply: ${reply.type}`;
+    const reply = await chrome.runtime.sendNativeMessage(HOST, { type: "status" });
+    status.textContent = STATUS_TEXT[reply.status] ?? "Vault is starting…";
   } catch (err) {
     status.textContent = `Can't reach the bridge: ${err.message}`;
   }
-});
+}
+
+showStatus();

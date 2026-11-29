@@ -5,6 +5,10 @@
 // Every message is: 4 bytes saying how long the JSON is, then the JSON itself.
 // Chrome reads that length first, so it knows where one message ends.
 
+const net = require("node:net");
+const os = require("node:os");
+const path = require("node:path");
+
 let buffer = Buffer.alloc(0);
 
 process.stdin.on("data", (chunk) => {
@@ -15,14 +19,38 @@ process.stdin.on("data", (chunk) => {
     if (buffer.length < 4 + length) break; // wait for the rest
     const message = JSON.parse(buffer.subarray(4, 4 + length).toString("utf8"));
     buffer = buffer.subarray(4 + length);
-    send(answer(message));
+    answer(message).then(send);
   }
 });
 
-/** Decides what to reply. Only "ping" for now. */
-function answer(message) {
+/** Decides what to reply. "ping" is answered here, everything else by the Vault app. */
+async function answer(message) {
   if (message.type === "ping") return { type: "pong" };
-  return { type: "error", error: `Unknown message: ${message.type}` };
+  try {
+    return await askVault(message);
+  } catch {
+    // Nobody is listening on the socket: the app is closed
+    if (message.type === "status") return { type: "status", status: "closed" };
+    return { type: "error", error: "Vault isn't open." };
+  }
+}
+
+/** The Vault app's door (electron/bridge.cjs uses the same address). */
+function vaultAddress() {
+  if (process.platform === "win32") return "\\\\.\\pipe\\vault-bridge";
+  return path.join(os.homedir(), ".config", "Vault", "bridge.sock");
+}
+
+/** Sends one line of JSON to the Vault app and waits for its one-line reply. */
+function askVault(message) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(vaultAddress());
+    let text = "";
+    socket.on("connect", () => socket.write(JSON.stringify(message) + "\n"));
+    socket.on("data", (chunk) => (text += chunk.toString("utf8")));
+    socket.on("end", () => resolve(JSON.parse(text)));
+    socket.on("error", reject);
+  });
 }
 
 function send(message) {
