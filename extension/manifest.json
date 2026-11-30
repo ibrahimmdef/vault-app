@@ -3,10 +3,24 @@
   "name": "Vault",
   "version": "0.1.0",
   "description": "Fill your Vault passwords in Chrome.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuEIhtUHpO1ObBwlRrkLNHisV+8EOv11yjEoNfW3iIo6dsmfIi5HBfMCv8hyLbjkK4J+glcL5u9xb1fxy5UD3NJtLK4AyuoxkpuCmoy+oYWHDSefj0lYMH6bLOoAeEAe57vlQP4sP7nqajn16TmwUir8p6aNt1sSwqXW8ALzWNiGEUqiaI6NRTfkG6lXXrNBUjqiEV3cFMfKIODPjJGhkUmJpoYE/NWDnK+tT6VEDtCOAbW5n0YGyM/bcwsCat+zoQgqqu3A8YtefE7feH/BP5Y8S1XNneJoYujUIHPHSisBRqPFHNRENKT5aii9NLnGPkPdiZgQOxoHRSYlMbOSY5wIDAQAB",
-  "permissions": ["activeTab", "nativeMessaging"],
+  "permissions": [
+    "activeTab",
+    "nativeMessaging"
+  ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Vault"
+    "default_title": "Vault",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   }
 }

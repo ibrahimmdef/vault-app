@@ -22,6 +22,7 @@ function createWindow() {
     minHeight: 560,
     show: false,
     title: "Vault",
+    icon: path.join(__dirname, "icon.png"), // taskbar and window icon
     autoHideMenuBar: true,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#1e1e1e" : "#ffffff",
     webPreferences: {
