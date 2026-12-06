@@ -10,9 +10,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 let status = "loading"; // updated by the app: "setup" | "locked" | "unlocked"
+let askPage = null; // set by main.cjs: passes a question to the React page and returns its reply
 
 function setStatus(next) {
   status = next;
+}
+
+function setPageHandler(handler) {
+  askPage = handler;
 }
 
 /** Where the socket lives. The bridge program uses the same address. */
@@ -21,10 +26,15 @@ function socketPath(userData) {
   return path.join(userData, "bridge.sock");
 }
 
-/** Decides what to reply. Only "status" for now. */
-function answer(message) {
+/**
+ * Decides what to reply. "status" is answered here.
+ * Everything else needs the logins, and only the React page can read them
+ * (the vault is decrypted there), so it is passed on, and only while unlocked.
+ */
+async function answer(message) {
   if (message.type === "status") return { type: "status", status };
-  return { type: "error", error: `Unknown message: ${message.type}` };
+  if (status !== "unlocked") return { type: "error", error: "Vault is locked." };
+  return askPage(message);
 }
 
 function start(userData) {
@@ -38,13 +48,16 @@ function start(userData) {
       text += chunk.toString("utf8");
       const end = text.indexOf("\n");
       if (end === -1) return; // the line isn't complete yet
-      let reply;
+      let message;
       try {
-        reply = answer(JSON.parse(text.slice(0, end)));
+        message = JSON.parse(text.slice(0, end));
       } catch {
-        reply = { type: "error", error: "That message isn't valid JSON." };
+        socket.end(JSON.stringify({ type: "error", error: "That message isn't valid JSON." }) + "\n");
+        return;
       }
-      socket.end(JSON.stringify(reply) + "\n");
+      answer(message)
+        .catch((err) => ({ type: "error", error: err.message }))
+        .then((reply) => socket.end(JSON.stringify(reply) + "\n"));
     });
     socket.on("error", () => {}); // the other side hung up: nothing to do
   });
@@ -53,4 +66,4 @@ function start(userData) {
   return server;
 }
 
-module.exports = { start, setStatus, socketPath };
+module.exports = { start, setStatus, setPageHandler, socketPath };

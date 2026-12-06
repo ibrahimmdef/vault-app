@@ -12,6 +12,8 @@ const VAULT_FILE = () => path.join(app.getPath("userData"), "vault.pwvault");
 // npm run electron:dev passes --dev-url=http://localhost:5173 to use Vite's dev server
 const devUrl = process.argv.find((a) => a.startsWith("--dev-url="))?.slice("--dev-url=".length);
 
+let mainWindow = null;
+
 function createWindow() {
   // Open at about 85% of the screen, so large monitors get a large window
   const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
@@ -33,6 +35,8 @@ function createWindow() {
     },
   });
 
+  mainWindow = win;
+  win.on("closed", () => (mainWindow = null));
   win.once("ready-to-show", () => win.show());
 
   if (devUrl) win.loadURL(devUrl);
@@ -76,6 +80,30 @@ ipcMain.handle("vault:save", async (_event, file) => {
 
 // The page tells us when it locks or unlocks, so the extension can ask
 ipcMain.on("vault:status", (_event, status) => bridge.setStatus(status));
+
+// Questions about logins go to the React page, which answers with the matching ones.
+// Each question gets a number, so the reply can find its way back to the right caller.
+const waiting = new Map(); // number -> resolve function
+let nextId = 1;
+
+ipcMain.on("bridge:reply", (_event, { id, reply }) => {
+  waiting.get(id)?.(reply);
+  waiting.delete(id);
+});
+
+bridge.setPageHandler(
+  (message) =>
+    new Promise((resolve, reject) => {
+      if (!mainWindow) return reject(new Error("Vault isn't open."));
+      const id = nextId++;
+      waiting.set(id, resolve);
+      mainWindow.webContents.send("bridge:request", { id, message });
+      // Don't keep the extension waiting forever if the page never answers
+      setTimeout(() => {
+        if (waiting.delete(id)) reject(new Error("Vault didn't answer."));
+      }, 3000);
+    }),
+);
 
 app.whenReady().then(() => {
   bridge.start(app.getPath("userData"));

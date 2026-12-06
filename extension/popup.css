@@ -3,6 +3,7 @@
   --window: #ffffff;
   --ink: #1d1d1f;
   --ink-2: #636366;
+  --line: #e2e2e7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -10,6 +11,7 @@
     --window: #1e1e1e;
     --ink: #f5f5f7;
     --ink-2: #aeaeb2;
+    --line: #38383a;
   }
 }
 
@@ -32,6 +34,19 @@ p {
   color: var(--ink-2);
 }
 
-#status {
-  margin-top: 8px;
+ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+li span {
+  color: var(--ink-2);
 }

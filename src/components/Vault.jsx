@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useVault } from "../state/VaultContext";
 import { isDesktop } from "../state/storage";
 import { analyzeHealth } from "../lib/health";
 import { filterLogins } from "../lib/filter";
 import { hostOf } from "../lib/vault";
 import { sampleLogins } from "../lib/sample";
+import { loginsForSite } from "../lib/site";
 import { useIdle } from "../hooks/useIdle";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { Sidebar } from "./Sidebar";
@@ -39,6 +40,23 @@ export function Vault() {
   );
   const selected = vault.logins.find((l) => l.id === selectedId) ?? null;
   const addedHosts = useMemo(() => new Set(vault.logins.map((l) => hostOf(l.url))), [vault.logins]);
+
+  // Answer the Chrome extension while the vault is open.
+  // A ref always holds the newest logins, so we register the answer function once
+  // instead of again after every change.
+  const loginsRef = useRef(vault.logins);
+  useEffect(() => {
+    loginsRef.current = vault.logins;
+  }, [vault.logins]);
+  useEffect(() => {
+    // window.vaultBridge only exists in the desktop app
+    return window.vaultBridge?.onRequest((message) => {
+      if (message.type === "getLogins") {
+        return { type: "logins", logins: loginsForSite(loginsRef.current, message.site) };
+      }
+      return { type: "error", error: `Unknown message: ${message.type}` };
+    }); // returning the "stop listening" function: React calls it when the vault locks
+  }, []);
 
   useIdle(actions.lock, AUTO_LOCK_AFTER);
   useShortcuts({
