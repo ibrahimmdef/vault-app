@@ -4,6 +4,7 @@
   --ink: #1d1d1f;
   --ink-2: #636366;
   --line: #e2e2e7;
+  --hover: #ececf0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -12,6 +13,7 @@
     --ink: #f5f5f7;
     --ink-2: #aeaeb2;
     --line: #38383a;
+    --hover: #313134;
   }
 }
 
@@ -41,10 +43,29 @@ ul {
 }
 
 li {
+  border-top: 1px solid var(--line);
+}
+
+li button {
   display: grid;
   gap: 2px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 8px;
+  margin: 0 -8px;
+  box-sizing: content-box;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+li button:hover,
+li button:focus-visible {
+  background: var(--hover);
+  outline: none;
 }
 
 li span {

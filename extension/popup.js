@@ -9,6 +9,11 @@ const STATUS_TEXT = {
   closed: "Vault isn't open. Open the app to use it here.",
 };
 
+const FILL_PROBLEMS = {
+  "wrong-site": "The page changed. Open Vault again.",
+  "no-form": "There's no password box on this page.",
+};
+
 const message = document.getElementById("message");
 const list = document.getElementById("logins");
 
@@ -24,15 +29,36 @@ function ask(question) {
   return chrome.runtime.sendNativeMessage(HOST, question);
 }
 
-/** Builds one row: the login's title, and the username under it. */
-function loginRow(login) {
+/** Builds one row: a button with the login's title, and the username under it. */
+function loginRow(login, onPick) {
   const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
   const title = document.createElement("strong");
   title.textContent = login.title;
   const username = document.createElement("span");
   username.textContent = login.username || "No username";
-  item.append(title, username);
+  button.append(title, username);
+  button.addEventListener("click", () => onPick(login));
+  item.append(button);
   return item;
+}
+
+/** Gets the password from Vault and types it into the page. */
+async function fill(tab, site, login) {
+  message.textContent = "Filling…";
+  const reply = await ask({ type: "getPassword", site, id: login.id });
+  if (reply.type === "error") {
+    message.textContent = reply.error;
+    return;
+  }
+  const [result] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: fillLogin, // from fill.js
+    args: [site, reply.username, reply.password],
+  });
+  if (result.result === "filled") window.close(); // done: close the popup
+  else message.textContent = FILL_PROBLEMS[result.result];
 }
 
 async function main() {
@@ -62,11 +88,15 @@ async function main() {
       message.textContent = `No logins saved for ${site}.`;
       return;
     }
-    message.textContent = `Logins for ${site}`;
-    list.append(...reply.logins.map(loginRow));
+    message.textContent = `Pick a login to fill it in on ${site}.`;
+    list.append(...reply.logins.map((login) => loginRow(login, (picked) => fill(tab, site, picked).catch(showError))));
   } catch (err) {
-    message.textContent = `Can't reach the bridge: ${err.message}`;
+    showError(err);
   }
+}
+
+function showError(err) {
+  message.textContent = `Something went wrong: ${err.message}`;
 }
 
 main();

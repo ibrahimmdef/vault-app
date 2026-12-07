@@ -15,3 +15,15 @@ export function loginsForSite(logins, site) {
     })
     .map((login) => ({ id: login.id, title: login.title, username: login.username }));
 }
+
+/**
+ * The username and password to fill on a site, or null.
+ * The login must belong to that site: a page can never get the password
+ * of a login saved for another website, even if it knows the login's id.
+ */
+export function loginForFill(logins, site, id) {
+  const allowed = loginsForSite(logins, site).some((login) => login.id === id);
+  if (!allowed) return null;
+  const login = logins.find((l) => l.id === id);
+  return { username: login.username, password: login.password };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginsForSite } from "./site";
+import { loginForFill, loginsForSite } from "./site";
 
 const logins = [
   { id: "1", title: "GitHub", username: "ibo", password: "secret", url: "https://github.com" },
@@ -31,5 +31,20 @@ describe("loginsForSite", () => {
 
   it("returns nothing without a site", () => {
     expect(loginsForSite(logins, null)).toEqual([]);
+  });
+});
+
+describe("loginForFill", () => {
+  it("gives the username and password for a login of this site", () => {
+    expect(loginForFill(logins, "github.com", "1")).toEqual({ username: "ibo", password: "secret" });
+  });
+
+  it("refuses a login saved for another site", () => {
+    expect(loginForFill(logins, "evilgithub.com", "1")).toBeNull();
+    expect(loginForFill(logins, "github.com", "2")).toBeNull();
+  });
+
+  it("refuses an id that doesn't exist", () => {
+    expect(loginForFill(logins, "github.com", "99")).toBeNull();
   });
 });
