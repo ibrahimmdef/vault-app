@@ -137,6 +137,8 @@ export function LoginDetail({ login, issues = [], sharedWith = [], onEdit, onTog
                     href={hrefOf(login.url)}
                     target="_blank"
                     rel="noreferrer"
+                    // In the desktop app: the Chrome extension fills this login when the site opens
+                    onClick={() => window.vaultBridge?.fillOnOpen(login.id)}
                     aria-label={`Open ${hostOf(login.url)}`}
                     title="Open website"
                   >

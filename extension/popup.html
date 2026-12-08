@@ -5,9 +5,25 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <h1>Vault</h1>
-    <p id="message" role="status">Loading…</p>
-    <ul id="logins"></ul>
+    <header>
+      <img src="icons/icon-32.png" alt="" width="22" height="22" />
+      <h1>Vault</h1>
+      <span id="site" class="site" hidden></span>
+    </header>
+
+    <main>
+      <div id="notice" class="notice" role="status">
+        <strong id="notice-title">Connecting to Vault…</strong>
+        <span id="notice-hint"></span>
+      </div>
+
+      <section id="logins-section" hidden>
+        <h2>Choose a login to fill in</h2>
+        <ul id="logins"></ul>
+      </section>
+    </main>
+
+    <script src="site.js"></script>
     <script src="fill.js"></script>
     <script src="popup.js"></script>
   </body>

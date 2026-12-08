@@ -11,9 +11,33 @@ const path = require("node:path");
 
 let status = "loading"; // updated by the app: "setup" | "locked" | "unlocked"
 let askPage = null; // set by main.cjs: passes a question to the React page and returns its reply
+let pendingFill = null; // { id, until }: the login whose website was just opened from the app
+
+const PENDING_FOR = 60_000; // the site has one minute to open
 
 function setStatus(next) {
   status = next;
+  if (next !== "unlocked") pendingFill = null; // locking forgets it
+}
+
+/** Called when you open a login's website from the app. */
+function setPendingFill(id) {
+  pendingFill = { id, until: Date.now() + PENDING_FOR };
+}
+
+/**
+ * The extension asks this when a new tab shows a login form.
+ * Answers with the waiting login's password, once, and only if the page is that login's site.
+ */
+async function takePendingFill(site) {
+  if (!pendingFill || Date.now() > pendingFill.until) {
+    pendingFill = null;
+    return { type: "none" };
+  }
+  const reply = await askPage({ type: "getPassword", site, id: pendingFill.id });
+  if (reply.type !== "password") return { type: "none" }; // another site: keep waiting
+  pendingFill = null; // used once
+  return reply;
 }
 
 function setPageHandler(handler) {
@@ -34,6 +58,7 @@ function socketPath(userData) {
 async function answer(message) {
   if (message.type === "status") return { type: "status", status };
   if (status !== "unlocked") return { type: "error", error: "Vault is locked." };
+  if (message.type === "takePendingFill") return takePendingFill(message.site);
   return askPage(message);
 }
 
@@ -66,4 +91,4 @@ function start(userData) {
   return server;
 }
 
-module.exports = { start, setStatus, setPageHandler, socketPath };
+module.exports = { start, setStatus, setPageHandler, setPendingFill, socketPath };

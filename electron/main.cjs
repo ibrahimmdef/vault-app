@@ -80,6 +80,7 @@ ipcMain.handle("vault:save", async (_event, file) => {
 
 // The page tells us when it locks or unlocks, so the extension can ask
 ipcMain.on("vault:status", (_event, status) => bridge.setStatus(status));
+ipcMain.on("vault:fill-on-open", (_event, id) => bridge.setPendingFill(id));
 
 // Questions about logins go to the React page, which answers with the matching ones.
 // Each question gets a number, so the reply can find its way back to the right caller.

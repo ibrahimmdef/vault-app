@@ -1,73 +1,184 @@
 /* Same colors as the Vault app: light by default, dark when the system is dark */
 :root {
   --window: #ffffff;
+  --surface: #f5f5f7;
+  --hover: #ececf0;
+  --line: #e2e2e7;
   --ink: #1d1d1f;
   --ink-2: #636366;
-  --line: #e2e2e7;
-  --hover: #ececf0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --window: #1e1e1e;
+    --surface: #2c2c2e;
+    --hover: #3a3a3c;
+    --line: #38383a;
     --ink: #f5f5f7;
     --ink-2: #aeaeb2;
-    --line: #38383a;
-    --hover: #313134;
   }
 }
 
+* {
+  box-sizing: border-box;
+}
+
+/* "hidden" must win over the display rules below */
+[hidden] {
+  display: none !important;
+}
+
 body {
-  width: 260px;
+  width: 320px;
   margin: 0;
-  padding: 16px;
-  font: 14px system-ui, sans-serif;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--window);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top bar: logo, name, and the site you are on */
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+header img {
+  border-radius: 6px;
 }
 
 h1 {
-  margin: 0 0 4px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-p {
-  margin: 0;
+.site {
+  margin-left: auto;
+  max-width: 170px;
+  padding: 3px 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--surface);
+}
+
+main {
+  padding: 12px 14px 14px;
+}
+
+/* A message instead of the list: locked, closed, nothing saved... */
+.notice {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.notice strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notice span {
+  color: var(--ink-2);
+}
+
+.notice span:empty {
+  display: none;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--ink-2);
 }
 
 ul {
-  margin: 12px 0 0;
+  display: grid;
+  gap: 6px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-li {
-  border-top: 1px solid var(--line);
-}
-
+/* One login: a card with a letter, the title and the username */
 li button {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 8px;
-  margin: 0 -8px;
-  box-sizing: content-box;
-  border: 0;
-  border-radius: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   font: inherit;
   text-align: left;
   color: var(--ink);
-  background: transparent;
+  background: var(--window);
   cursor: pointer;
 }
 
-li button:hover,
-li button:focus-visible {
-  background: var(--hover);
-  outline: none;
+li button:hover {
+  background: var(--surface);
 }
 
-li span {
+li button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.text strong,
+.text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+.text span {
+  font-size: 12px;
   color: var(--ink-2);
+}
+
+.fill {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+li button:hover .letter {
+  background: var(--hover);
+}
+
+li button:hover .fill {
+  color: var(--ink);
 }

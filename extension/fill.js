@@ -30,3 +30,18 @@ function fillLogin(site, username, password) {
   passwordInput.focus();
   return "filled";
 }
+
+/**
+ * Waits up to 5 seconds for a visible password box, because many sites
+ * (Instagram, for example) draw their login form a moment after the page loads.
+ * Runs inside the page, like fillLogin.
+ */
+async function waitForPasswordBox() {
+  const found = () =>
+    [...document.querySelectorAll('input[type="password"]')].some((input) => input.offsetParent !== null);
+  for (let waited = 0; waited < 5000; waited += 250) {
+    if (found()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return false;
+}
