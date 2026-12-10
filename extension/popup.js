@@ -97,6 +97,10 @@ async function main() {
   if (reply.logins.length === 0) {
     return showNotice(`No logins for ${site}`, "Add one in Vault and it shows up here.");
   }
+  if (!tab.url.startsWith("https://")) {
+    // Filling still works, but you should know the page isn't protected
+    document.getElementById("logins-title").textContent = "This page isn't secure (no https). Fill only if you trust it.";
+  }
   list.append(...reply.logins.map((login) => loginCard(login, (picked) => fill(tab, site, picked).catch(showError))));
   notice.hidden = true;
   section.hidden = false;

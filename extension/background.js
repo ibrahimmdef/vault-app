@@ -4,8 +4,8 @@
 // 2. You open any sign-in page yourself: if Vault has exactly one login for
 //    that site, it is filled. With two or more, click the Vault icon to choose.
 //
-// It only asks Vault once a password box is on the page, and never overwrites
-// what you already typed.
+// It only asks Vault once a password box is on the page, only on https pages,
+// and never overwrites what you already typed.
 
 importScripts("site.js", "fill.js");
 
@@ -51,6 +51,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
   if (change.status !== "complete") return;
   const site = tab.url ? siteOf(tab.url) : null;
   if (!site) return;
+  // Never fill on its own on a page without https: others on the network could read it
+  if (!tab.url.startsWith("https://")) return;
 
   try {
     // Is there a sign-in form? Most pages have none: then we stop here, without asking Vault.

@@ -14,6 +14,7 @@ let askPage = null; // set by main.cjs: passes a question to the React page and 
 let pendingFill = null; // { id, until }: the login whose website was just opened from the app
 
 const PENDING_FOR = 60_000; // the site has one minute to open
+const MAX_MESSAGE = 64 * 1024; // real messages are tiny: anything bigger is refused
 
 function setStatus(next) {
   status = next;
@@ -71,6 +72,7 @@ function start(userData) {
     let text = "";
     socket.on("data", (chunk) => {
       text += chunk.toString("utf8");
+      if (text.length > MAX_MESSAGE) return socket.destroy();
       const end = text.indexOf("\n");
       if (end === -1) return; // the line isn't complete yet
       let message;
@@ -87,7 +89,10 @@ function start(userData) {
     socket.on("error", () => {}); // the other side hung up: nothing to do
   });
 
-  server.listen(address);
+  server.listen(address, () => {
+    // Only you can use the door: no other user on this computer can connect
+    if (process.platform !== "win32") fs.chmodSync(address, 0o600);
+  });
   return server;
 }
 

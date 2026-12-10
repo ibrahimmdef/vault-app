@@ -40,6 +40,29 @@ Your vault is saved in `%APPDATA%\Vault` on Windows and `~/.config/Vault` on Lin
 | **Dark mode** | **Lock screen** |
 | ![Dark mode](docs/screenshots/vault-dark.png) | ![Lock screen](docs/screenshots/lock.png) |
 
+## Chrome extension
+
+The `extension/` folder holds a Chrome extension that fills your Vault logins in the browser. The passwords never leave the desktop app until you fill one, and the extension stores nothing.
+
+- **Fill from the toolbar.** Click the Vault icon on a sign-in page and pick a login.
+- **Fill on its own.** Open a login's website from Vault and that login is filled in. On any sign-in page with exactly one saved login, it is filled when the page opens.
+- **Safe by default.** A login is only given to its own website (`github.com` never goes to `evilgithub.com`), automatic filling only happens on `https` pages, hidden boxes are never filled, and anything you already typed is never overwritten.
+
+**Set it up (Linux):**
+
+1. Run `sh extension/host/install-linux.sh` once. It tells Chrome where the bridge program is.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
+3. Open Vault and unlock it.
+
+**How it talks to Vault:** the extension can't reach desktop apps directly, so Chrome starts a small bridge program ([Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)). The bridge passes small JSON messages to Vault over a local socket that only your user account can open.
+
+```
+extension/popup.js or background.js
+  → Chrome starts extension/host/vault-host.cjs
+  → local socket → electron/bridge.cjs (in the Vault app)
+  → React answers; src/lib/site.js decides which logins belong to the site
+```
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
@@ -98,8 +121,10 @@ src/
 │                 ui.jsx (shared pieces)
 └── App.jsx       Picks the screen from the vault status
 electron/
-├── main.cjs      Window and the two file operations (load, save)
-└── preload.cjs   Exposes only window.vaultFile to the page
+├── main.cjs      Window, the two file operations (load, save), and the extension relay
+├── preload.cjs   Exposes only window.vaultFile and window.vaultBridge to the page
+└── bridge.cjs    The local socket the Chrome extension talks to
+extension/        Chrome extension: popup, background filler, and the Native Messaging bridge
 ```
 
 The encryption happens in React. Electron's main process only ever receives the already encrypted file, so it never sees a password. Saves are written to a temporary file and then renamed, so a crash can't leave a half-written vault.
